@@ -1,549 +1,598 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Return Studio - AI Analytics Dashboard</title>
+  <meta charset="utf-8">
+  <title>Returns Reason Dashboard — Chat Review</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Tailwind CSS (latest) -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Optional: light brand tweak
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    }
+  </script>
   <style>
+    /* Lock page scroll (no global scrollbars, no overscroll bounce) */
+    html,
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Helvetica", "Arial", sans-serif;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+      height: 100%;
+      overflow: hidden;
+      /* no vertical or horizontal scroll on the page */
+      overscroll-behavior: none;
+      /* prevent rubber-banding */
+    }
+
+    /* Subtle scrollbars for inner panes only */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+
+    *::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: transparent;
     }
   </style>
 </head>
 
-<body class="bg-gray-50 text-gray-900 h-screen flex overflow-hidden">
-  <!-- Left Sidebar -->
-  <div class="w-64 bg-white flex flex-col border-r border-gray-200">
-    <!-- Logo and Title -->
-    <div class="px-6 py-5">
-      <div class="flex items-center space-x-3">
-        <div class="w-11 h-11 bg-orange-500 rounded-xl flex items-center justify-center">
-          <span class="text-white font-semibold text-xl">R</span>
-        </div>
-        <div>
-          <h1 class="font-semibold text-base text-gray-900">Return Studio</h1>
-          <p class="text-xs text-gray-500 mt-0.5">AI Return Analysis</p>
-        </div>
+<body class="h-screen bg-slate-50 text-slate-800 antialiased">
+  <div class="flex h-screen w-full">
+    <!-- Sidebar -->
+    <aside class="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col">
+      <div class="h-16 px-4 flex items-center border-b border-slate-200">
+        <span class="text-lg font-semibold tracking-tight">Returns AI</span>
       </div>
-    </div>
 
-    <!-- OPTIONS Header -->
-    <div class="px-6 pt-6 pb-3">
-      <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">OPTIONS</p>
-    </div>
-
-    <!-- Navigation -->
-    <nav class="flex-1 px-3">
-      <div class="space-y-1">
-        <button onclick="switchSection('search')"
-          class="nav-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-gray-100 transition-colors flex items-center space-x-3 text-gray-700 font-medium">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-          </svg>
-          <span class="text-[15px]">Search</span>
+      <nav class="p-3 space-y-1">
+        <!-- Only these items -->
+        <button
+          class="nav-item w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400"
+          data-view="search" aria-label="Search">
+          <span class="inline-flex h-5 w-5 items-center justify-center text-slate-500">
+            <!-- magnifier -->
+            <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5">
+              <path d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>Search</span>
         </button>
 
-        <button onclick="switchSection('home')"
-          class="nav-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-gray-100 transition-colors flex items-center space-x-3 text-gray-700 font-medium">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-          </svg>
-          <span class="text-[15px]">Home</span>
+        <button
+          class="nav-item w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400"
+          data-view="home" aria-label="Home">
+          <span class="inline-flex h-5 w-5 items-center justify-center text-slate-500">
+            <!-- home -->
+            <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5">
+              <path d="M3 10.5 12 3l9 7.5v8.25A1.25 1.25 0 0 1 19.75 20H4.25A1.25 1.25 0 0 1 3 18.75V10.5Z"
+                stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M9 20v-6h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>Home</span>
         </button>
 
-        <button onclick="switchSection('chats')"
-          class="nav-item active w-full text-left px-3 py-2.5 rounded-lg bg-blue-50 text-blue-700 transition-colors flex items-center space-x-3 font-medium">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
-          </svg>
-          <span class="text-[15px]">Chats</span>
+        <button
+          class="nav-item w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400"
+          data-view="chats" aria-label="Chats">
+          <span class="inline-flex h-5 w-5 items-center justify-center text-slate-500">
+            <!-- chat -->
+            <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5">
+              <path
+                d="M6 18.5 3 21V5.75C3 4.784 3.784 4 4.75 4h14.5C20.216 4 21 4.784 21 5.75v8.5c0 .966-.784 1.75-1.75 1.75H8.5L6 18.5Z"
+                stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span>Chats</span>
         </button>
 
-        <button onclick="switchSection('notifications')"
-          class="nav-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-gray-100 transition-colors flex items-center space-x-3 text-gray-700 font-medium">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-          </svg>
-          <span class="text-[15px]">Notifications</span>
+        <button
+          class="nav-item w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400"
+          data-view="notifications" aria-label="Notifications">
+          <span class="inline-flex h-5 w-5 items-center justify-center text-slate-500">
+            <!-- bell -->
+            <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5">
+              <path
+                d="M6 9a6 6 0 1 1 12 0v3.764c0 .553.176 1.091.503 1.536L20 16.5H4l1.497-2.2A2.5 2.5 0 0 0 6 12.764V9Z"
+                stroke="currentColor" stroke-width="1.8" />
+              <path d="M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>Notifications</span>
         </button>
 
-        <button onclick="switchSection('calendar')"
-          class="nav-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-gray-100 transition-colors flex items-center space-x-3 text-gray-700 font-medium">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-          </svg>
-          <span class="text-[15px]">Calendar</span>
+        <button
+          class="nav-item w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400"
+          data-view="calendar" aria-label="Calendar">
+          <span class="inline-flex h-5 w-5 items-center justify-center text-slate-500">
+            <!-- calendar -->
+            <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5">
+              <path
+                d="M7 3v3M17 3v3M4.75 7h14.5A1.25 1.25 0 0 1 20.5 8.25v10A2.75 2.75 0 0 1 17.75 21H6.25A2.75 2.75 0 0 1 3.5 18.25v-10A1.25 1.25 0 0 1 4.75 7Z"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M3.5 11h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>Calendar</span>
         </button>
 
-        <button onclick="switchSection('settings')"
-          class="nav-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-gray-100 transition-colors flex items-center space-x-3 text-gray-700 font-medium">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span class="text-[15px]">Settings</span>
+        <button
+          class="nav-item w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400"
+          data-view="settings" aria-label="Settings">
+          <span class="inline-flex h-5 w-5 items-center justify-center text-slate-500">
+            <!-- gear -->
+            <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5">
+              <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.8" />
+              <path
+                d="M19.4 8.6 21 6l-3-3-2.6 1.6a7.87 7.87 0 0 0-2.8-.6l-.6-2.9h-4l-.6 2.9a7.87 7.87 0 0 0-2.8.6L3 3 0 6l1.6 2.6a7.87 7.87 0 0 0-.6 2.8l-2.9.6v4l2.9.6a7.87 7.87 0 0 0 .6 2.8L0 21l3 3 2.6-1.6a7.87 7.87 0 0 0 2.8.6l.6 2.9h4l.6-2.9a7.87 7.87 0 0 0 2.8-.6L18 24l3-3-1.6-2.6a7.87 7.87 0 0 0 .6-2.8l2.9-.6v-4l-2.9-.6a7.87 7.87 0 0 0-.6-2.8Z"
+                stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span>Settings</span>
         </button>
-      </div>
-    </nav>
+      </nav>
 
-    <!-- Admin User at Bottom -->
-    <div class="px-6 py-4 border-t border-gray-200 mt-auto">
-      <div class="flex items-center space-x-3">
-        <div class="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center">
-          <span class="text-white font-medium text-sm">A</span>
-        </div>
-        <div class="flex-1 min-w-0">
-          <p class="font-medium text-sm text-gray-900">Admin User</p>
-          <p class="text-xs text-gray-500 truncate">admin@returnstudio.com</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Content -->
-  <div class="flex-1 flex">
-    <!-- Search Section -->
-    <div id="search-section" class="section hidden flex-1 flex items-center justify-center bg-white">
-      <div class="text-center">
-        <h2 class="text-2xl font-semibold mb-2 text-gray-900">Search</h2>
-        <p class="text-gray-500">Search through chats and messages</p>
-      </div>
-    </div>
-
-    <!-- Home Section -->
-    <div id="home-section" class="section hidden flex-1 flex items-center justify-center bg-white">
-      <div class="text-center">
-        <h2 class="text-2xl font-semibold mb-2 text-gray-900">Home</h2>
-        <p class="text-gray-500">System dashboard overview</p>
-      </div>
-    </div>
-
-    <!-- Chats Section -->
-    <div id="chats-section" class="section flex-1 flex">
-      <!-- Conversations List -->
-      <div class="w-96 bg-white border-r border-gray-200 flex flex-col">
-        <!-- Header -->
-        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-          <h2 class="font-semibold text-xl text-gray-900">All Conversations</h2>
-          <button class="text-gray-400 hover:text-gray-600 p-1">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      <!-- User profile footer (avatar bottom-left) -->
+      <div class="mt-auto p-4">
+        <div class="relative">
+          <button id="user-trigger" type="button"
+            class="group w-full flex items-center gap-3 rounded-xl border border-slate-200 bg-white/80 px-2.5 py-2 backdrop-blur transition hover:bg-white focus:outline-none focus:ring-2 focus:ring-brand-400"
+            aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu">
+            <!-- Avatar with gradient ring + status -->
+            <span class="relative inline-flex">
+              <span class="p-[2px] rounded-full bg-gradient-to-tr from-brand-500 via-indigo-400 to-sky-400">
+                <img id="user-avatar" alt="User avatar" class="h-9 w-9 rounded-full object-cover bg-slate-100" />
+              </span>
+              <span
+                class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+            </span>
+            <!-- Name/meta -->
+            <span class="min-w-0 flex-1 text-left">
+              <span id="user-name" class="block truncate text-sm font-semibold">—</span>
+              <span id="user-meta" class="block truncate text-xs text-slate-500">—</span>
+            </span>
+            <!-- Chevron -->
+            <svg viewBox="0 0 24 24" fill="none"
+              class="h-4 w-4 text-slate-400 transition-transform group-aria-expanded:rotate-180" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round" />
             </svg>
           </button>
-        </div>
 
-        <!-- Conversations List -->
-        <div class="flex-1 overflow-y-auto">
-          <div class="py-2">
-            <!-- Conversation 1 -->
-            <div onclick="switchChat('chat1')"
-              class="chat-item px-6 py-3 hover:bg-gray-50 cursor-pointer transition-colors flex items-start justify-between">
-              <div class="flex-1 min-w-0">
-                <h3 class="font-medium text-base text-gray-900">Lady Elson</h3>
-                <p class="text-sm text-gray-500 truncate mt-0.5">Let me tell you about pe...</p>
-              </div>
-              <div class="flex items-center space-x-2 ml-3">
-                <span class="text-sm text-gray-400">2m ago</span>
-                <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
-              </div>
-            </div>
-
-            <!-- Conversation 2 -->
-            <div onclick="switchChat('chat2')"
-              class="chat-item px-6 py-3 hover:bg-gray-50 cursor-pointer transition-colors flex items-start justify-between">
-              <div class="flex-1 min-w-0">
-                <h3 class="font-medium text-base text-gray-900">Dennis Callis</h3>
-                <p class="text-sm text-gray-500 truncate mt-0.5">You're welcome Irzha, I'...</p>
-              </div>
-              <div class="flex items-center space-x-2 ml-3">
-                <span class="text-sm text-gray-400">30m ago</span>
-              </div>
-            </div>
-
-            <!-- Conversation 3 -->
-            <div onclick="switchChat('chat3')"
-              class="chat-item px-6 py-3 hover:bg-gray-50 cursor-pointer transition-colors flex items-start justify-between">
-              <div class="flex-1 min-w-0">
-                <h3 class="font-medium text-base text-gray-900">Katie Sims</h3>
-                <p class="text-sm text-gray-500 truncate mt-0.5">Then make a deal</p>
-              </div>
-              <div class="flex items-center space-x-2 ml-3">
-                <span class="text-sm text-gray-400">1h ago</span>
-              </div>
-            </div>
-
-            <!-- Conversation 4 -->
-            <div onclick="switchChat('chat4')"
-              class="chat-item px-6 py-3 hover:bg-gray-50 cursor-pointer transition-colors flex items-start justify-between">
-              <div class="flex-1 min-w-0">
-                <h3 class="font-medium text-base text-gray-900">Frances Swann</h3>
-                <p class="text-sm text-gray-500 truncate mt-0.5">No problem, I've prescrib...</p>
-              </div>
-              <div class="flex items-center space-x-2 ml-3">
-                <span class="text-sm text-gray-400">5d ago</span>
-              </div>
-            </div>
-
-            <!-- Conversation 5 -->
-            <div onclick="switchChat('chat5')"
-              class="chat-item px-6 py-3 hover:bg-gray-50 cursor-pointer transition-colors flex items-start justify-between">
-              <div class="flex-1 min-w-0">
-                <h3 class="font-medium text-base text-gray-900">Mary Freund</h3>
-                <p class="text-sm text-gray-500 truncate mt-0.5">Hello, I'm interested in u...</p>
-              </div>
-              <div class="flex items-center space-x-2 ml-3">
-                <span class="text-sm text-gray-400">5d ago</span>
-                <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Chat Area -->
-      <div class="flex-1 flex flex-col bg-gray-50">
-        <!-- Empty State -->
-        <div id="empty-state" class="flex-1 flex flex-col items-center justify-center">
-          <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mb-6">
-            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
-            </svg>
-          </div>
-          <h3 class="text-xl font-semibold text-gray-900 mb-2">Select a conversation</h3>
-          <p class="text-gray-500 text-center max-w-sm">Choose a conversation from the list to view messages</p>
-        </div>
-
-        <!-- Chat Content (Hidden by default) -->
-        <div id="chat-content" class="hidden flex-1 flex flex-col bg-white">
-          <!-- Chat Header -->
-          <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-            <div>
-              <h3 id="chat-title" class="font-semibold text-lg text-gray-900">Customer Name</h3>
-              <p id="chat-status" class="text-sm text-gray-500 mt-0.5">● Online</p>
-            </div>
-            <button class="text-gray-400 hover:text-gray-600 p-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+          <!-- Dropdown menu (opens UP) -->
+          <div id="user-menu" role="menu" aria-labelledby="user-trigger"
+            class="absolute left-0 bottom-full z-20 mb-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-lg backdrop-blur origin-bottom-left transition data-[open=false]:opacity-0 data-[open=false]:scale-95 data-[open=false]:translate-y-1 data-[open=false]:pointer-events-none"
+            data-open="false">
+            <a role="menuitem" href="#" class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-slate-50">
+              <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-slate-500" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.8" />
+                <path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
               </svg>
+              Profile
+            </a>
+            <a role="menuitem" href="#" class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-slate-50">
+              <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-slate-500" aria-hidden="true">
+                <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.8" />
+                <path d="M3 12h3M18 12h3M12 3v3M12 18v3" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" />
+              </svg>
+              Settings
+            </a>
+            <button role="menuitem"
+              class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-slate-50">
+              <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-slate-500" aria-hidden="true">
+                <path d="M15 3h4.25A1.75 1.75 0 0 1 21 4.75V9" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" />
+                <path d="M9 21H4.75A1.75 1.75 0 0 1 3 19.25V15" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" />
+                <path d="M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M12 8l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+              Sign out
             </button>
           </div>
 
-          <!-- Messages -->
-          <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-6 bg-white">
-            <!-- Chat content will be loaded here -->
-          </div>
+          <div class="pt-3 text-xs text-slate-400">© 2025 Returns AI</div>
         </div>
       </div>
-    </div>
+    </aside>
 
-    <!-- Notifications Section -->
-    <div id="notifications-section" class="section hidden flex-1 flex items-center justify-center bg-white">
-      <div class="text-center">
-        <h2 class="text-2xl font-semibold mb-2 text-gray-900">Notifications</h2>
-        <p class="text-gray-500">System notifications and alerts</p>
+    <!-- Main content -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- Top bar (simple) -->
+      <div class="h-16 px-6 flex items-center justify-between border-b border-slate-200 bg-white">
+        <div class="flex items-center gap-2">
+          <h1 id="topbar-title" class="text-base font-semibold">Chats</h1>
+        </div>
+        <!-- Right actions intentionally minimal (no video/audio) -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400">View-only</span>
+        </div>
       </div>
-    </div>
 
-    <!-- Calendar Section -->
-    <div id="calendar-section" class="section hidden flex-1 flex items-center justify-center bg-white">
-      <div class="text-center">
-        <h2 class="text-2xl font-semibold mb-2 text-gray-900">Calendar</h2>
-        <p class="text-gray-500">Schedule and events calendar</p>
-      </div>
-    </div>
+      <!-- Views wrapper -->
+      <div class="flex-1 min-w-0 relative">
+        <!-- Chats view -->
+        <section id="view-chats" class="absolute inset-0 flex">
+          <!-- All Conversations (no avatars, no read ticks) -->
+          <aside class="w-80 shrink-0 border-r border-slate-200 bg-white flex flex-col">
+            <div class="h-14 px-4 flex items-center justify-between border-b border-slate-200">
+              <h2 class="text-sm font-semibold">All Conversations</h2>
+            </div>
 
-    <!-- Settings Section -->
-    <div id="settings-section" class="section hidden flex-1 flex items-center justify-center bg-white">
-      <div class="text-center">
-        <h2 class="text-2xl font-semibold mb-2 text-gray-900">Settings</h2>
-        <p class="text-gray-500">System configuration and preferences</p>
+            <div class="p-3">
+              <label class="sr-only" for="conv-search">Search conversations</label>
+              <div
+                class="flex items-center rounded-md border border-slate-200 bg-slate-50 focus-within:ring-2 focus-within:ring-brand-400">
+                <span class="pl-3 text-slate-400">
+                  <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4">
+                    <path d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor"
+                      stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <input id="conv-search" type="text" placeholder="Search"
+                  class="w-full bg-transparent px-3 py-2 text-sm outline-none placeholder:text-slate-400">
+              </div>
+            </div>
+
+            <div id="conversation-list" class="flex-1 overflow-y-auto">
+              <!-- Filled by JS -->
+            </div>
+          </aside>
+
+          <!-- Chat panel (read-only, no avatars, no input, no call buttons) -->
+          <section class="flex-1 min-w-0 flex flex-col">
+            <header class="h-14 px-5 flex items-center justify-between border-b border-slate-200 bg-white">
+              <div class="min-w-0">
+                <div id="chat-title" class="truncate text-sm font-semibold">Select a conversation</div>
+                <div id="chat-subtitle" class="truncate text-xs text-slate-500">Reasons for return via AI assistant
+                </div>
+              </div>
+              <!-- No video/audio buttons -->
+            </header>
+
+            <div id="messages-scroll" class="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50">
+              <!-- Messages will be rendered here -->
+              <div class="text-center text-slate-400 text-sm">Choose a conversation on the left to view messages.</div>
+            </div>
+
+            <!-- No input field by requirement -->
+          </section>
+        </section>
+
+        <!-- Search view -->
+        <section id="view-search" class="absolute inset-0 hidden p-10">
+          <div class="max-w-3xl">
+            <h2 class="text-2xl font-semibold">Search</h2>
+            <p class="mt-2 text-slate-600">Search across conversations, customers, and return reasons.</p>
+          </div>
+        </section>
+
+        <!-- Home view -->
+        <section id="view-home" class="absolute inset-0 hidden p-10">
+          <h2 class="text-2xl font-semibold">Home</h2>
+          <p class="mt-2 text-slate-600">Overview and quick links will appear here.</p>
+        </section>
+
+        <!-- Notifications view -->
+        <section id="view-notifications" class="absolute inset-0 hidden p-10">
+          <h2 class="text-2xl font-semibold">Notifications</h2>
+          <p class="mt-2 text-slate-600">You’ll see important updates about conversations and returns.</p>
+        </section>
+
+        <!-- Calendar view -->
+        <section id="view-calendar" class="absolute inset-0 hidden p-10">
+          <h2 class="text-2xl font-semibold">Calendar</h2>
+          <p class="mt-2 text-slate-600">Upcoming follow-ups and reminders will be shown here.</p>
+        </section>
+
+        <!-- Settings view -->
+        <section id="view-settings" class="absolute inset-0 hidden p-10">
+          <h2 class="text-2xl font-semibold">Settings</h2>
+          <p class="mt-2 text-slate-600">Manage preferences, integrations, and team options.</p>
+        </section>
       </div>
-    </div>
+    </main>
   </div>
 
   <script>
-    // Chat data with English content and unique conversations for all customers
-    const chatsData = {
-      chat1: {
-        name: 'Lady Elson',
-        status: 'Last seen 5 minutes ago',
-        messages: `
-                    <div class="text-center mb-6">
-                        <span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">September 28, 2024</span>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Hello! I received my order but the item came damaged. The box shows clear signs of impact damage.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">2:23 PM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-gray-100 text-gray-900 rounded-2xl rounded-tr-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Hello Lady! I'm very sorry about the damage. Could you please send photos of the damage so we can process your return?</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 mr-1 text-right">2:25 PM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Of course, I'll take photos and send them right away.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">2:26 PM</p>
-                        </div>
-                    </div>
-                `
+    // Sample conversation data (no avatars, no read receipts)
+    const conversations = [
+      {
+        id: 'c1',
+        title: 'Order #4831 — Return Reason',
+        time: '12:24',
+        unread: 2,
+        preview: 'Customer: The size was too small and the fit felt narrow.',
+        messages: [
+          { from: 'Customer', time: '10:12', text: 'Hi, I’d like to return the sneakers. The size is too small.' },
+          { from: 'AI', time: '10:13', text: 'Thanks for reaching out. Is the issue sizing, quality, or something else?' },
+          { from: 'Customer', time: '10:14', text: 'Sizing. They run narrow and my usual size is tight.' },
+          { from: 'AI', time: '10:15', text: 'Understood. Would you prefer an exchange for a larger size or a refund?' },
+          { from: 'Customer', time: '10:16', text: 'Refund, please.' },
+        ]
       },
-      chat2: {
-        name: 'Dennis Callis',
-        status: '● Online',
-        messages: `
-                    <div class="text-center mb-6">
-                        <span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">September 27, 2024</span>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Hi! I ordered a dress but it doesn't fit properly. How can I return it for a different size?</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">8:16 AM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-gray-100 text-gray-900 rounded-2xl rounded-tr-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Good morning, Dennis! I understand your situation. To process the return, I need some details. What size did you order and what size do you need?</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 mr-1 text-right">8:19 AM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">I ordered size M but it's too small. I think I need size L.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">8:20 AM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-gray-100 text-gray-900 rounded-2xl rounded-tr-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Thanks for the details! I can offer you two options: exchange for size L or a full refund. Which would you prefer?</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 mr-1 text-right">8:32 AM</p>
-                        </div>
-                    </div>
-                `
+      {
+        id: 'c2',
+        title: 'Order #5920 — Color Mismatch',
+        time: '09:05',
+        unread: 0,
+        preview: 'Customer: The color looks different from your photos.',
+        messages: [
+          { from: 'Customer', time: '08:40', text: 'The jacket color looks different than online.' },
+          { from: 'AI', time: '08:41', text: 'Sorry about that. Is it darker, lighter, or a different shade?' },
+          { from: 'Customer', time: '08:42', text: 'It’s more green than teal.' },
+          { from: 'AI', time: '08:44', text: 'Thanks for the detail. We’ll improve images. Would you like a return label?' },
+          { from: 'Customer', time: '08:45', text: 'Yes, please.' },
+        ]
       },
-      chat3: {
-        name: 'Katie Sims',
-        status: 'Last seen 1 hour ago',
-        messages: `
-                    <div class="text-center mb-6">
-                        <span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">September 26, 2024</span>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Hi there! I bought a pair of shoes last week but they're causing blisters. I think they run small.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">11:45 AM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-gray-100 text-gray-900 rounded-2xl rounded-tr-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Hello Katie! I'm sorry to hear about the sizing issue. Comfort is important. What size did you order and have you worn them outside?</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 mr-1 text-right">11:50 AM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">I ordered size 8, but only tried them on indoors. They seemed fine at first, but after wearing them for a few hours, they became uncomfortable.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">11:52 AM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-gray-100 text-gray-900 rounded-2xl rounded-tr-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Perfect! Since they haven't been worn outside, we can definitely help. Would you like to exchange for size 8.5 or 9, or would you prefer a refund?</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 mr-1 text-right">11:55 AM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">I'd like to try size 8.5 first. If that doesn't work, then make a deal for a refund.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">11:57 AM</p>
-                        </div>
-                    </div>
-                `
-      },
-      chat4: {
-        name: 'Frances Swann',
-        status: 'Last seen 5 days ago',
-        messages: `
-                    <div class="text-center mb-6">
-                        <span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">September 22, 2024</span>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Good morning! I received my skincare order, but I'm having an allergic reaction to one of the products. My skin is quite sensitive.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">9:30 AM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-gray-100 text-gray-900 rounded-2xl rounded-tr-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Good morning Frances! I'm so sorry to hear about the reaction. Your safety is our priority. Which product is causing the issue?</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 mr-1 text-right">9:35 AM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">It's the vitamin C serum. I've used similar products before without issues, but this one made my face red and itchy.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">9:37 AM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-gray-100 text-gray-900 rounded-2xl rounded-tr-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">I understand completely. Some formulations can be stronger than others. No problem, I've prescribed a full refund for the serum. Would you like recommendations for gentler alternatives?</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 mr-1 text-right">9:40 AM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">That would be great, thank you! I'm still interested in vitamin C benefits, just need something milder.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">9:42 AM</p>
-                        </div>
-                    </div>
-                `
-      },
-      chat5: {
-        name: 'Mary Freund',
-        status: 'Last seen 5 days ago',
-        messages: `
-                    <div class="text-center mb-6">
-                        <span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">September 22, 2024</span>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Hello, I'm interested in returning a laptop I purchased. It's not meeting my performance needs for work.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">4:20 PM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-gray-100 text-gray-900 rounded-2xl rounded-tr-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Hello Mary! I can help you with that. Can you tell me more about what specific performance issues you're experiencing?</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 mr-1 text-right">4:25 PM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">It's running very slowly when I have multiple applications open, and it struggles with video editing tasks. I need something more powerful for my design work.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">4:27 PM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-gray-100 text-gray-900 rounded-2xl rounded-tr-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">I completely understand - creative work demands high performance. Since it's within our return window, we can process a full refund. Would you like me to recommend some higher-spec models?</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 mr-1 text-right">4:30 PM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-start mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-blue-500 text-white rounded-2xl rounded-tl-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Yes, that would be helpful! I'm looking for something with at least 16GB RAM and a dedicated graphics card.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 ml-1">4:32 PM</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end mb-4">
-                        <div class="max-w-lg">
-                            <div class="bg-gray-100 text-gray-900 rounded-2xl rounded-tr-sm px-4 py-3">
-                                <p class="text-[15px] font-medium">Perfect! I'll prepare the return process and send you some recommendations that match your requirements. You should receive an email with the options shortly.</p>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-1.5 mr-1 text-right">4:35 PM</p>
-                        </div>
-                    </div>
-                `
+      {
+        id: 'c3',
+        title: 'Order #6012 — Defect Report',
+        time: 'Yesterday',
+        unread: 0,
+        preview: 'Customer: There is a loose seam on the left sleeve.',
+        messages: [
+          { from: 'Customer', time: '14:01', text: 'Found a loose seam on the left sleeve.' },
+          { from: 'AI', time: '14:02', text: 'Thanks for flagging. Could you describe the length of the seam issue?' },
+          { from: 'Customer', time: '14:03', text: 'About 2 cm.' },
+          { from: 'AI', time: '14:04', text: 'We can replace or refund—what do you prefer?' },
+          { from: 'Customer', time: '14:05', text: 'Refund.' },
+        ]
       }
+    ];
+
+    // DOM elements
+    const navButtons = document.querySelectorAll('.nav-item');
+    const views = {
+      search: document.getElementById('view-search'),
+      home: document.getElementById('view-home'),
+      chats: document.getElementById('view-chats'),
+      notifications: document.getElementById('view-notifications'),
+      calendar: document.getElementById('view-calendar'),
+      settings: document.getElementById('view-settings'),
+    };
+    const topbarTitle = document.getElementById('topbar-title');
+
+    // Conversation-related DOM
+    const convListEl = document.getElementById('conversation-list');
+    const convSearchEl = document.getElementById('conv-search');
+    const chatTitleEl = document.getElementById('chat-title');
+    const chatSubtitleEl = document.getElementById('chat-subtitle');
+    const messagesScrollEl = document.getElementById('messages-scroll');
+
+    let activeView = 'chats';
+    let filteredConversations = [...conversations];
+    let activeConversationId = null;
+
+    function setActiveNav(view) {
+      activeView = view;
+      // Toggle views
+      Object.entries(views).forEach(([key, el]) => {
+        if (!el) return;
+        if (key === view) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      // Update nav button state
+      navButtons.forEach(btn => {
+        const isActive = btn.dataset.view === view;
+        btn.classList.toggle('bg-slate-900/5', isActive);
+        btn.classList.toggle('text-slate-900', isActive);
+        btn.classList.toggle('font-medium', isActive);
+      });
+      // Update topbar title
+      topbarTitle.textContent = view.charAt(0).toUpperCase() + view.slice(1);
+    }
+
+    function truncate(text, max = 80) {
+      if (!text) return '';
+      return text.length > max ? text.slice(0, max - 1) + '…' : text;
+    }
+
+    function renderConversationList() {
+      convListEl.innerHTML = '';
+      if (filteredConversations.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'px-4 py-8 text-center text-slate-400 text-sm';
+        empty.textContent = 'No conversations found.';
+        convListEl.appendChild(empty);
+        return;
+      }
+      filteredConversations.forEach(conv => {
+        const isActive = conv.id === activeConversationId;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.dataset.id = conv.id;
+        row.className = [
+          'w-full text-left px-4 py-3 border-b border-slate-100 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-400',
+          isActive ? 'bg-slate-100' : 'bg-white'
+        ].join(' ');
+        row.innerHTML = `
+          <div class="flex items-start gap-2">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="truncate text-sm font-semibold">${conv.title}</div>
+                <div class="shrink-0 text-[11px] text-slate-500">${conv.time}</div>
+              </div>
+              <div class="mt-0.5 truncate text-xs text-slate-500">${truncate(conv.preview, 72)}</div>
+            </div>
+            ${conv.unread > 0 ? `<span class="ml-2 inline-flex items-center justify-center rounded-full bg-brand-600 text-white text-[10px] h-5 px-2">${conv.unread}</span>` : ''}
+          </div>
+        `;
+        row.addEventListener('click', () => openConversation(conv.id));
+        convListEl.appendChild(row);
+      });
+    }
+
+    function openConversation(id) {
+      const conv = conversations.find(c => c.id === id);
+      if (!conv) return;
+      activeConversationId = id;
+      chatTitleEl.textContent = conv.title;
+      chatSubtitleEl.textContent = 'View-only • AI-assisted return reason collection';
+      renderConversationList();
+      renderMessages(conv.messages);
+    }
+
+    function renderMessages(messages) {
+      messagesScrollEl.innerHTML = '';
+      if (!messages || messages.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'text-center text-slate-400 text-sm';
+        empty.textContent = 'No messages in this conversation yet.';
+        messagesScrollEl.appendChild(empty);
+        return;
+      }
+      messages.forEach((m) => {
+        const isAI = m.from.toLowerCase() !== 'customer';
+        const wrap = document.createElement('div');
+        wrap.className = ['flex', isAI ? 'justify-end' : 'justify-start'].join(' ');
+
+        const bubble = document.createElement('div');
+        bubble.className = [
+          'max-w-[72ch] rounded-2xl px-4 py-2 shadow-sm',
+          isAI ? 'bg-brand-600 text-white' : 'bg-white text-slate-800 border border-slate-200'
+        ].join(' ');
+        bubble.innerHTML = `
+          <div class="text-[13px] leading-5">${m.text}</div>
+          <div class="${isAI ? 'text-brand-100/80' : 'text-slate-400'} text-[10px] mt-1">${m.from} • ${m.time}</div>
+        `;
+        wrap.appendChild(bubble);
+        messagesScrollEl.appendChild(wrap);
+      });
+
+      // Auto-scroll to bottom on open
+      messagesScrollEl.scrollTop = messagesScrollEl.scrollHeight;
+    }
+
+    // Search filtering
+    function applyConversationFilter(query) {
+      const q = (query || '').trim().toLowerCase();
+      if (!q) {
+        filteredConversations = [...conversations];
+      } else {
+        filteredConversations = conversations.filter(c =>
+          c.title.toLowerCase().includes(q) ||
+          c.preview.toLowerCase().includes(q) ||
+          c.messages.some(m => m.text.toLowerCase().includes(q))
+        );
+      }
+      renderConversationList();
+    }
+
+    // --- User avatar/footer init ---
+    const currentUser = {
+      name: 'Alex Johnson',
+      email: 'alex@returns.ai',
+      // Replace with your own user photo URL if you have one:
+      avatar: 'https://images.unsplash.com/photo-1502685104226-ee32379fefbe?q=80&w=256&h=256&fit=crop&crop=faces&auto=format'
     };
 
-    function switchSection(sectionName) {
-      // Hide all sections
-      document.querySelectorAll('.section').forEach(section => {
-        section.classList.add('hidden');
-      });
-
-      // Show selected section
-      document.getElementById(`${sectionName}-section`).classList.remove('hidden');
-
-      // Update active navigation item
-      document.querySelectorAll('.nav-item').forEach(item => {
-        item.classList.remove('bg-blue-50', 'text-blue-700', 'active');
-        item.classList.add('text-gray-700');
-      });
-      event.target.closest('.nav-item').classList.remove('text-gray-700');
-      event.target.closest('.nav-item').classList.add('bg-blue-50', 'text-blue-700', 'active');
+    function initialsAvatarUrl(name) {
+      const seed = encodeURIComponent(name || 'User');
+      // DiceBear initials — gradient bg, rounded
+      return `https://api.dicebear.com/7.x/initials/svg?seed=${seed}&radius=50&backgroundType=gradientLinear&fontWeight=700`;
     }
 
-    function switchChat(chatId) {
-      // Update active chat in list
-      document.querySelectorAll('.chat-item').forEach(item => {
-        item.classList.remove('bg-gray-50');
+    function initUserFooter() {
+      const avatarEl = document.getElementById('user-avatar');
+      const nameEl = document.getElementById('user-name');
+      const metaEl = document.getElementById('user-meta');
+      const triggerEl = document.getElementById('user-trigger');
+      const menuEl = document.getElementById('user-menu');
+
+      if (!avatarEl || !triggerEl || !menuEl) return;
+
+      nameEl.textContent = currentUser.name || 'User';
+      metaEl.textContent = currentUser.email || '—';
+
+      const fallback = initialsAvatarUrl(currentUser.name);
+      avatarEl.src = currentUser.avatar || fallback;
+      avatarEl.addEventListener('error', () => {
+        avatarEl.src = fallback;
       });
-      event.currentTarget.classList.add('bg-gray-50');
 
-      // Hide empty state and show chat content
-      document.getElementById('empty-state').classList.add('hidden');
-      document.getElementById('chat-content').classList.remove('hidden');
-
-      // Update chat content
-      const chatData = chatsData[chatId];
-      if (chatData) {
-        document.getElementById('chat-title').textContent = chatData.name;
-        document.getElementById('chat-status').textContent = chatData.status;
-        document.getElementById('chat-messages').innerHTML = chatData.messages;
+      // Toggle menu (ARIA + data-open)
+      function setMenuOpen(open) {
+        triggerEl.setAttribute('aria-expanded', String(open));
+        menuEl.dataset.open = String(open);
       }
+
+      function toggleMenu() {
+        const isOpen = triggerEl.getAttribute('aria-expanded') === 'true';
+        setMenuOpen(!isOpen);
+      }
+
+      triggerEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMenu();
+      });
+
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        const isOpen = triggerEl.getAttribute('aria-expanded') === 'true';
+        if (!isOpen) return;
+        if (!menuEl.contains(e.target) && !triggerEl.contains(e.target)) {
+          setMenuOpen(false);
+        }
+      });
+
+      // Close on Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setMenuOpen(false);
+      });
     }
+
+    // Event wiring
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        setActiveNav(btn.dataset.view);
+      });
+    });
+
+    convSearchEl.addEventListener('input', (e) => applyConversationFilter(e.target.value));
+
+    // Initial load
+    setActiveNav('chats');       // Default to Chats view
+    applyConversationFilter(''); // Initialize list
+    if (conversations[0]) openConversation(conversations[0].id);
+
+    // Init user footer (avatar bottom-left)
+    initUserFooter();
   </script>
 </body>
 
